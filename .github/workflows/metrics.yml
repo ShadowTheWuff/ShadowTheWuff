@@ -1,37 +1,50 @@
-# Visit https://github.com/lowlighter/metrics#-documentation for full reference
+
+# Documentation: https://github.com/lowlighter/metrics
 name: Metrics
+
 on:
-  # Schedule daily updates
-  schedule: [{cron: "*/15 * * * *"}]
-  # (optional) Run workflow manually
-#  workflow_dispatch:
-  # (optional) Run workflow when pushing on master/main
-  push: {branches: ["master", "main"]}
+  # Automatically update every hour
+  schedule:
+    - cron: "0 * * * *"
+
+  # Allow manual execution
+  workflow_dispatch:
+
+  # Run when changes are pushed
+  push:
+    branches: ["master", "main"]
+
+# Prevent simultaneous writes to the generated SVG files
+concurrency:
+  group: github-metrics
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 jobs:
   github-metrics:
-  #  runs-on: ubuntu-latest
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 20
+
     steps:
-      - uses: lowlighter/metrics@latest
+      - name: Generate GitHub metrics
+        uses: lowlighter/metrics@latest
         with:
-          # Your GitHub token
-          # The following scopes are required:
-          #  - public_access (default scope)
-          # The following additional scopes may be required:
-          #  - read:org      (for organization related metrics)
-          #  - read:user     (for user related data)
-          #  - read:packages (for some packages related data)
-          #  - repo          (optional, if you want to include private repositories)
+          # GitHub personal access token
           token: ${{ secrets.METRICS_TOKEN }}
 
-          # Options
+          # General configuration
+          # Controls the account, layout and base statistics
           user: ShadowTheWuff
           template: classic
           base: header, activity, community, repositories, metadata
           config_octicon: yes
           config_timezone: America/Chicago
+          filename: github-metrics.svg
+
+          # Last.fm Music
+          # Displays recently played music from Last.fm
           plugin_music: yes
           plugin_music_limit: 4
           plugin_music_token: ${{ secrets.LASTFM_TOKEN }}
@@ -41,68 +54,65 @@ jobs:
           plugin_music_time_range: short
           plugin_music_top_type: tracks
           plugin_music_user: .user.login
-          # steam  Profile and detailed game history
-   #       plugin_steam_token: ${{ secrets.STEAM_TOKEN }}
-   #       plugin_steam: yes
-   #       plugin_steam_user: "76561198870009584"
-          # Stean Recently played games
-         #  plugin_steam_token: ${{ secrets.STEAM_TOKEN }}
-         # plugin_steam: yes
-         # plugin_steam_user: "76561198870009584"
-         # plugin_steam_sections: recently-played
-         # plugin_steam_achievements_limit: 0
 
-         # STEAN MOST PLAYED
-   #       plugin_steam_token: ${{ secrets.STEAM_TOKEN }}
-   #       plugin_steam: yes
-   #       plugin_steam_user: "76561198870009584"
-   #       plugin_steam_sections: recently-played
-   #       plugin_steam_achievements_limit: 0
-   #       plugin_steam_games_ignored: 2154650
-
-   # steam profile
-  #        plugin_steam_token: ${{ secrets.STEAM_TOKEN }}
- #         plugin_steam: yes
-  #        plugin_steam_user: "76561198870009584"
-   #       plugin_steam_sections: player
-          # 
-
-        # full steam
-          plugin_steam: yes
+          # Steam
+          # Displays Steam profile, most-played games
+          # and recently played games
+          plugin_steam: false
           plugin_steam_token: ${{ secrets.STEAM_TOKEN }}
           plugin_steam_user: "76561198870009584"
           plugin_steam_sections: player, most-played, recently-played
           plugin_steam_games_ignored: 2154650
           plugin_steam_achievements_limit: 0
+
+          # GitHub Topics
+          # Displays starred repository topics as icons
           plugin_topics: yes
-   #       filename: metrics.plugin.topics.icons.svg
           plugin_topics_mode: icons
           plugin_topics_sort: stars
-          # 16personalities
+
+          # 16Personalities
+          # Displays personality type and traits
           plugin_16personalities: yes
           plugin_16personalities_url: ${{ secrets.SIXTEEN_PERSONALITIES_URL }}
           plugin_16personalities_sections: personality, traits
           plugin_16personalities_scores: no
 
-          # notale
+          # Notable Contributions
+          # Displays notable commits, pull requests and issues
           plugin_notable: yes
           plugin_notable_types: commit, pull_request, issue
-          
+
+          # Programming Languages
+          # Displays languages used during the last 14 days
           plugin_languages: yes
           plugin_languages_sections: recently-used
           plugin_languages_recent_load: 400
           plugin_languages_recent_days: 14
 
+          # Lines of Code
+          # Displays additions, deletions and historical changes
+          plugin_lines: yes
+          plugin_lines_sections: base, repositories, history
+          plugin_lines_repositories_limit: 5
+          plugin_lines_history_limit: 1
+          plugin_lines_delay: 0
+
+          # WakaTime
+          # Displays coding productivity statistics
           plugin_wakatime: yes
           plugin_wakatime_sections: time, projects, projects-graphs, languages, languages-graphs, editors, os
           plugin_wakatime_token: ${{ secrets.PLUGIN_WAKATIME_TOKEN }}
-          
+
+          # Stack Overflow
+          # Displays your top two answers
           plugin_stackoverflow: yes
           plugin_stackoverflow_user: 32996776
           plugin_stackoverflow_sections: answers-top
           plugin_stackoverflow_limit: 2
 
           # AniList
+          # Displays favorite anime, manga and watching list
           plugin_anilist: yes
           plugin_anilist_user: shadowthewuff
           plugin_anilist_medias: anime, manga
@@ -110,27 +120,35 @@ jobs:
           plugin_anilist_limit: 4
 
           # GitHub Sponsorships
-          # Can publish private sponsorship relationships and total spending.
-          # Enable only after reviewing the information exposed publicly.
+          # Can expose private sponsorship relationships
           plugin_sponsorships: no
           plugin_sponsorships_sections: sponsorships
           plugin_sponsorships_size: 24
 
           # Repository Traffic
-          # Displays aggregate page views across affiliated repositories.
-          # Requires a classic personal access token with the repo scope.
+          # Displays repository page views
           plugin_traffic: yes
 
       - name: LittleLink license statistics
         uses: lowlighter/metrics@latest
         with:
+          # Repository configuration
           token: ${{ secrets.METRICS_TOKEN }}
           user: ShadowTheWuff
           repo: littlelink
           template: repository
           base: ""
           filename: littlelink-licenses.svg
+
+          # Repository Licenses
+          # Analyzes dependency licenses and conditions
           plugin_licenses: yes
+
+          # Install dependencies without lifecycle scripts
           plugin_licenses_setup: npm ci --ignore-scripts
+
+          # Display license permissions and conditions
           plugin_licenses_legal: yes
+
+          # Display license distribution statistics
           plugin_licenses_ratio: yes
