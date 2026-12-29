@@ -109,6 +109,18 @@ jobs:
           plugin_anilist_sections: favorites, watching
           plugin_anilist_limit: 4
 
+          # GitHub Sponsorships
+          # Can publish private sponsorship relationships and total spending.
+          # Enable only after reviewing the information exposed publicly.
+          plugin_sponsorships: no
+          plugin_sponsorships_sections: sponsorships
+          plugin_sponsorships_size: 24
+
+          # Repository Traffic
+          # Displays aggregate page views across affiliated repositories.
+          # Requires a classic personal access token with the repo scope.
+          plugin_traffic: yes
+
       - name: LittleLink license statistics
         uses: lowlighter/metrics@latest
         with:
