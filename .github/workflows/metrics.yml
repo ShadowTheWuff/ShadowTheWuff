@@ -105,7 +105,7 @@ jobs:
           # AniList
           plugin_anilist: yes
           plugin_anilist_user: shadowthewuff
-          plugin_anilist_medias: anime
+          plugin_anilist_medias: anime, manga
           plugin_anilist_sections: favorites, watching
           plugin_anilist_limit: 4
 
